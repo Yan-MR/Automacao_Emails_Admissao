@@ -98,6 +98,19 @@ def processar_disparos_email(app_gui, caminho_arquivo, template_texto_puro, reme
         # =========================================================================
         df_raw = pd.read_excel(caminho_arquivo, header=None)
         
+        # --- NOVO: BUSCA DE CCO NO TOPO DA PLANILHA ---
+        cco_global = ""
+        for r_idx, row in df_raw.head(5).iterrows():
+            for c_idx, val in enumerate(row):
+                if str(val).strip().lower() == 'cco':
+                    # O CCO está na linha de baixo (r_idx + 1), mesma coluna (c_idx)
+                    try:
+                        valor_abaixo = str(df_raw.iloc[r_idx + 1, c_idx]).strip()
+                        if valor_abaixo and valor_abaixo.lower() != 'nan':
+                            cco_global = valor_abaixo
+                    except:
+                        pass
+        
         header_idx = -1
         # Procura qual linha tem a palavra "Status" e "Enviar"
         for i, row_data in df_raw.iterrows():
@@ -203,6 +216,10 @@ def processar_disparos_email(app_gui, caminho_arquivo, template_texto_puro, reme
                 
                 if cc_destino and cc_destino.lower() != 'nan':
                     mail.CC = cc_destino.replace(";", "; ")
+                    
+                # --- INSERE O CCO GLOBAL SE ELE EXISTIR ---
+                if cco_global:
+                    mail.BCC = cco_global
                     
                 mail.HTMLBody = html_final_email
                 
